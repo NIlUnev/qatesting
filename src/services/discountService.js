@@ -45,3 +45,8 @@ function hitungDiskon(usia, totalBelanja) {
 }
 
 module.exports = { hitungDiskon };
+
+const variabelTidakTerpakai = 123;
+if (1 == "1") {
+  var lama = "pakai var";
+}
