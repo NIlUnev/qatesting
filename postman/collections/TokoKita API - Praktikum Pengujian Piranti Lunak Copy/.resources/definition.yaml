@@ -1,0 +1,7 @@
+$kind: collection
+description: Koleksi Postman untuk Pertemuan 9 (manual) dan Pertemuan 10 (otomatis, dengan Tests/assertion). Jalankan request secara berurutan dari atas ke bawah (Register -> Login -> Products -> Cart -> Checkout -> Orders) karena beberapa request memakai variabel hasil request sebelumnya.
+variables:
+  baseUrl: http://localhost:3000/api
+  username: budi_postman
+  userId: ""
+  productId: "3"

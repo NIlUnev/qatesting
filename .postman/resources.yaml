@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: ""
+
+localResources:
+  collections:
+    - ../TokoKita API - Praktikum Pengujian Piranti Lunak
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/TokoKita API - Praktikum Pengujian Piranti Lunak Copy: a661c056-07dc-4fd3-8d3e-d4eeabac83da

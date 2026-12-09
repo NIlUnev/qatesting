@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/checkout"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "userId": {{userId}},
+      "metodePembayaran": "transfer_bank"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Dijalankan SETELAH request 9 (checkout berhasil mengosongkan keranjang)
+      pm.test('Status code 400 - keranjang sudah kosong', function () {
+          pm.response.to.have.status(400);
+      });
+order: 10000

@@ -1,0 +1,29 @@
+$kind: http-request
+url: "{{baseUrl}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nama": "Budi Postman",
+      "usia": 35,
+      "username": "{{username}}",
+      "password": "rahasia1",
+      "email": "budi.postman@example.com"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 201', function () { pm.response.to.have.status(201); });
+      pm.test('Response berisi username yang didaftarkan', function () {
+          const json = pm.response.json();
+          pm.expect(json.username).to.eql(pm.variables.get('username'));
+      });
+      pm.test('Response TIDAK mengandung field password', function () {
+          const json = pm.response.json();
+          pm.expect(json).to.not.have.property('password');
+      });
+    language: text/javascript
+order: 1000

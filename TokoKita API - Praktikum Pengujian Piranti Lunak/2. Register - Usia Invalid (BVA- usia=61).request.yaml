@@ -1,0 +1,26 @@
+$kind: http-request
+name: "2. Register - Usia Invalid (BVA: usia=61)"
+url: "{{baseUrl}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "nama": "Lansia Test",
+      "usia": 61,
+      "username": "lansia61x",
+      "password": "rahasia1",
+      "email": "lansia@example.com"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      // Catatan: jika ENABLE_BUGS=true (default), request ini akan lolos (status 201)
+      // karena BUG-01 pada validasi usia. Ini SENGAJA dipakai untuk latihan
+      // menemukan bug lewat automated API test pada Pertemuan 10.
+      pm.test('Seharusnya DITOLAK (400) - jika status 201 berarti BUG-01 masih aktif', function () {
+          pm.expect(pm.response.code).to.eql(400);
+      });
+order: 2000

@@ -1,0 +1,91 @@
+name: CI - TokoKita Test Pipeline
+
+# Workflow Pertemuan 13 (Static Analysis & Continuous Testing) — versi diperbarui Desember 2026.
+# Perbedaan dari ci.yml bawaan TokoKita:
+#   - actions/checkout & actions/setup-node v6 (berjalan di Node 24; runner GitHub
+#     sudah tidak menyediakan Node 20 untuk action sejak September 2026)
+#   - Node.js 22 (LTS) untuk menjalankan ESLint & Jest; Node 20 sudah EOL (April 2026)
+#   - npm ci (memakai package-lock.json, lebih cepat & konsisten daripada npm install)
+#   - job sonar-scan memakai SonarSource/sonarqube-scan-action (pengganti
+#     sonarcloud-github-action yang sudah deprecated & diarsipkan)
+#
+# Setiap push/pull request ke branch main akan otomatis:
+#   1. Menjalankan static analysis (ESLint)
+#   2. Menjalankan seluruh unit test (Jest)
+#   3. (Opsional) Mengirim hasil analisis ke SonarQube Cloud (SonarCloud)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  static-analysis:
+    name: Static Analysis (ESLint)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instal dependencies
+        run: npm ci
+
+      - name: Jalankan ESLint
+        run: npx eslint src --ext .js
+        # Pengayaan: tambahkan --max-warnings 0 agar warning juga menggagalkan pipeline.
+
+  unit-test:
+    name: Unit Test (Jest)
+    runs-on: ubuntu-latest
+    needs: static-analysis
+    steps:
+      - name: Checkout kode
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instal dependencies
+        run: npm ci
+
+      - name: Jalankan unit test
+        run: npm test
+
+  # Job SonarQube Cloud bersifat OPSIONAL (Soal 3). Cara mengaktifkan:
+  #   1. Daftar di https://sonarcloud.io dengan akun GitHub, import repository ini.
+  #   2. Di SonarQube Cloud: Administration > Analysis Method > matikan Automatic Analysis.
+  #   3. Salin token ke GitHub: Settings > Secrets and variables > Actions > New repository
+  #      secret, nama SONAR_TOKEN.
+  #   4. Ubah sonar.organization dan sonar.projectKey di sonar-project.properties.
+  #   5. Pada setiap baris blok di bawah, hapus "# " (tanda pagar + satu spasi) sehingga
+  #      sonar-scan: sejajar dengan unit-test:, lalu commit & push.
+  #
+  # sonar-scan:
+  #   name: SonarQube Cloud Scan
+  #   runs-on: ubuntu-latest
+  #   needs: unit-test
+  #   steps:
+  #     - uses: actions/checkout@v6
+  #       with:
+  #         fetch-depth: 0
+  #     - uses: actions/setup-node@v6
+  #       with:
+  #         node-version: "22"
+  #         cache: "npm"
+  #     - run: npm ci
+  #     - name: Unit test + coverage (menghasilkan coverage/lcov.info)
+  #       run: npm run test:coverage
+  #     - name: SonarQube Cloud Scan
+  #       uses: SonarSource/sonarqube-scan-action@v8
+  #       env:
+  #         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

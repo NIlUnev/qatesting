@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/checkout"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "userId": {{userId}},
+      "metodePembayaran": "transfer_bank"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function () { pm.response.to.have.status(200); });
+      const json = pm.response.json();
+      pm.test('Status pembayaran berhasil', function () {
+          pm.expect(json.status).to.eql('berhasil');
+      });
+      pm.test('totalBayar sesuai perhitungan diskon (Produk id=3, harga 350000 x 2 = 700000, diskon 5% karena >= 500000)', function () {
+          pm.expect(json.totalBelanja).to.eql(700000);
+          pm.expect(json.nominalDiskon).to.eql(35000);
+          pm.expect(json.totalBayar).to.eql(665000);
+      });
+    language: text/javascript
+order: 9000

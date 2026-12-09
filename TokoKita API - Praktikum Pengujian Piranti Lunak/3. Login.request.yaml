@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: text
+  content: |-
+    {
+      "username": "{{username}}",
+      "password": "rahasia1"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status code 200', function () { pm.response.to.have.status(200); });
+      const json = pm.response.json();
+      pm.collectionVariables.set('userId', json.userId);
+      pm.test('Response berisi userId', function () {
+          pm.expect(json).to.have.property('userId');
+      });
+order: 3000
